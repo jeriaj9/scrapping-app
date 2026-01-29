@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  searches  Search[]
+}
+
+model Search {
+  id        String   @id @default(cuid())
+  query     String
+  location  String
+  status    String   @default("PENDING") // PENDING, COMPLETED, FAILED
+  createdAt DateTime @default(now())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  leads     Lead[]
+}
+
+model Lead {
+  id          String   @id @default(cuid())
+  name        String
+  address     String?
+  phone       String?
+  website     String?
+  rating      Float?
+  reviewCount Int?
+  category    String?
+  latitude    Float?
+  longitude   Float?
+  searchId    String
+  search      Search   @relation(fields: [searchId], references: [id])
+  createdAt   DateTime @default(now())
+
+  @@index([searchId])
+}
